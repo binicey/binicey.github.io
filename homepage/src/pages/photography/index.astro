@@ -5,7 +5,7 @@ type Photo = { src: string; title: string; location?: string; date?: string; alt
 const gallery = photos as Photo[];
 ---
 <BaseLayout title="Photography Portfolio" description="Photography by Qinghongbing Xie.">
-    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/lib/leaflet/leaflet.css" />
     <header class="page-header photography-header">
         <p class="photography-eyebrow">THROUGH MY LENS</p>
         <h1 class="page-title">Photography</h1>
@@ -29,7 +29,6 @@ const gallery = photos as Photo[];
         <h2>A collection in the making</h2>
         <p>Photographs coming soon.</p>
     </section>}
-</BaseLayout>
 <script is:inline>
     (() => {
         async function initPhotoMap() {
@@ -40,7 +39,7 @@ const gallery = photos as Photo[];
                 if (!window.L) {
                     await new Promise((resolve, reject) => {
                         const script = document.createElement('script');
-                        script.src = '/vendor/leaflet/leaflet.js';
+                        script.src = '/lib/leaflet/leaflet.js';
                         script.onload = resolve; script.onerror = reject;
                         document.head.append(script);
                     });
@@ -78,3 +77,4 @@ const gallery = photos as Photo[];
         document.addEventListener('astro:page-load', initPhotoMap);
     })();
 </script>
+</BaseLayout>
