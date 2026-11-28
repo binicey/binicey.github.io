@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props { entry: CollectionEntry<"publications">; }
+const { entry } = Astro.props;
+const paper = entry.data;
+const authors = (paper.author || "").split("Qinghongbing Xie");
+const venue = (paper.journal || "")
+    .replace("The Fourteenth International Conference on Learning Representations (ICLR)", "ICLR")
+    .replace("IEEE Robotics and Automation Letters (RA-L)", "IEEE RA-L")
+    .replace("ACM Transactions on Graphics (TOG)", "ACM TOG")
+    .replace("2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)", "IROS")
+    .replace("2026 IEEE International Conference on Robotics and Automation (ICRA)", "ICRA");
+---
+<article class="publication-card">
+    {paper.image && <a href={`/publications/${entry.id}/`} class="publication-image" tabindex="-1" aria-hidden="true">
+        <img src={paper.image} alt="" width="320" height="220" loading="lazy" decoding="async" />
+    </a>}
+    <div class="publication-content">
+        <p class="publication-venue">{venue} <span>· {paper.date}</span></p>
+        <h3><a href={`/publications/${entry.id}/`}>{paper.title}</a></h3>
+        <p class="publication-authors">{authors.map((part, i) => <>{i > 0 && <strong>Qinghongbing Xie</strong>}{part}</>)}</p>
+        <p class="publication-description">{paper.description}</p>
+        <div class="publication-links">{paper.links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}</div>
+    </div>
+</article>

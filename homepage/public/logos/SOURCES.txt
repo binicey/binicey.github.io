@@ -1,0 +1,6 @@
+Institution identifiers used next to the corresponding education and experience entries.
+Tsinghua: https://www.urongda.com/images/normal/medium/tsinghua-university-logo-1024px.png (1024 x 1035)
+BIT: https://www.urongda.com/images/normal/medium/beijing-institute-of-technology-logo-1024px.png (1024 x 1024)
+DJI: https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/dji.svg (vector)
+SenseTime: https://companieslogo.com/img/orig/0020.HK-698fa2fb.svg (vector)
+Pudu: https://www.pudurobotics.com/logo.svg (vector)

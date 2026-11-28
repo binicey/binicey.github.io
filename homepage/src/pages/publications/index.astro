@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PublicationCard from "../../components/content/PublicationCard.astro";
+const papers = (await getCollection("publications")).sort((a,b) => Number(b.data.date) - Number(a.data.date) || a.id.localeCompare(b.id));
+const years = [...new Set(papers.map(p => p.data.date))];
+---
+<BaseLayout title="Publications">
+    <header class="page-header">
+        <p class="eyebrow">RESEARCH OUTPUT</p>
+        <h1 class="page-title">Publications</h1>
+        <p class="page-subtitle">Multimodal reasoning, spatial understanding, and embodied AI.</p>
+        <a href="/publications.bib" class="section-more" download>Download BibTeX ↗</a>
+    </header>
+    {years.map(year => <section class="home-section" aria-label={`Publications from ${year}`}>
+        <h2 class="publication-year">{year}</h2>
+        <div class="publication-list">{papers.filter(p => p.data.date === year).map(entry => <PublicationCard entry={entry} />)}</div>
+    </section>)}
+</BaseLayout>

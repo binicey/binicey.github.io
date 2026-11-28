@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import photos from "../../content/photography.json";
+type Photo = { src: string; title: string; location?: string; date?: string; alt?: string; latitude?: number; longitude?: number };
+const gallery = photos as Photo[];
+---
+<BaseLayout title="Photography Portfolio" description="Photography by Qinghongbing Xie.">
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <header class="page-header photography-header">
+        <p class="photography-eyebrow">THROUGH MY LENS</p>
+        <h1 class="page-title">Photography</h1>
+        <p class="page-subtitle">A world of places, seen through my lens.</p>
+    </header>
+    <section class="photo-map-section" aria-label="Photography world map">
+        <div class="photo-map-toolbar"><span><i aria-hidden="true"></i> Photography locations</span><button id="reset-photo-map" type="button">World view</button></div>
+        <div id="photo-world-map" aria-label="Interactive world map" role="region"></div>
+        <p class="photo-map-note">{gallery.length ? "Select a location to explore its photographs." : "My photography map is coming together. New locations and photographs will appear here."}</p>
+    </section>
+    <script id="photo-map-data" type="application/json" set:html={JSON.stringify(gallery).replace(/</g, "\\u003c")} />
+    {gallery.length ? <div class="photography-grid">
+        {gallery.map(photo => <figure class="photography-item">
+            <a href={photo.src} target="_blank" rel="noopener noreferrer" aria-label={`View ${photo.title}`}>
+                <img src={photo.src} alt={photo.alt || photo.title} loading="lazy" decoding="async" />
+            </a>
+            <figcaption><h2>{photo.title}</h2><p>{[photo.location, photo.date].filter(Boolean).join(" · ")}</p></figcaption>
+        </figure>)}
+    </div> : <section class="photography-empty" aria-label="Gallery coming soon">
+        <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="13" width="36" height="27" rx="5"/><path d="M16 13l3-6h10l3 6"/><circle cx="24" cy="26" r="8"/></svg>
+        <h2>A collection in the making</h2>
+        <p>Photographs coming soon.</p>
+    </section>}
+</BaseLayout>
+<script is:inline>
+    (() => {
+        async function initPhotoMap() {
+            const container = document.getElementById('photo-world-map');
+            if (!container || container.dataset.ready) return;
+            container.dataset.ready = 'true';
+            try {
+                if (!window.L) {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = '/vendor/leaflet/leaflet.js';
+                        script.onload = resolve; script.onerror = reject;
+                        document.head.append(script);
+                    });
+                }
+                if (!container.isConnected) return;
+                const map = L.map(container, { scrollWheelZoom: false, minZoom: 1, maxZoom: 18, worldCopyJump: true }).setView([22, 15], 2);
+                const world = await fetch('/maps/world.geojson').then(response => {
+                    if (!response.ok) throw new Error('Map data unavailable');
+                    return response.json();
+                });
+                if (!container.isConnected) return;
+                L.geoJSON(world, {
+                    style: {color: '#b6a1d5', weight: .6, fillColor: '#e4dbf3', fillOpacity: 1},
+                    onEachFeature: (feature, layer) => layer.bindTooltip(feature.properties.ADMIN || feature.properties.NAME)
+                }).addTo(map);
+                map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
+                const photos = JSON.parse(document.getElementById('photo-map-data').textContent);
+                photos.filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)).forEach(photo => {
+                    const popup = document.createElement('div'); popup.className = 'photo-map-popup';
+                    const image = document.createElement('img'); image.src = photo.src; image.alt = photo.alt || photo.title;
+                    const title = document.createElement('strong'); title.textContent = photo.title;
+                    const detail = document.createElement('p'); detail.textContent = [photo.location, photo.date].filter(Boolean).join(' · ');
+                    const link = document.createElement('a'); link.href = photo.src; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.append(image);
+                    popup.append(link, title, detail);
+                    L.circleMarker([photo.latitude, photo.longitude], {radius: 7, color: '#fff', weight: 2, fillColor: '#6d4cc3', fillOpacity: 1}).addTo(map).bindPopup(popup, {maxWidth: 280});
+                });
+                document.getElementById('reset-photo-map').onclick = () => map.setView([22, 15], 2);
+                document.addEventListener('astro:before-swap', () => map.remove(), {once: true});
+            } catch {
+                container.textContent = 'The map could not load. Please refresh to try again.';
+                delete container.dataset.ready;
+            }
+        }
+        initPhotoMap();
+        document.addEventListener('astro:page-load', initPhotoMap);
+    })();
+</script>
