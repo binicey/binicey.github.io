@@ -1,4 +1,3 @@
 User-agent: *
-Disallow:
-
-Sitemap: http://davidxie.site/sitemap.xml
+Allow: /
+Sitemap: https://davidxie.site/sitemap-index.xml
